@@ -8,16 +8,16 @@
         "carthage-software/mago": "^1.51"
     },
     "require": {
-        "php": "^8.5",
+        "php": "^8.5.13",
         "ext-simplexml": "*",
         "ext-yaml": "*",
         "ext-mbstring": "*",
         "ext-fileinfo": "*",
         "ext-uri": "*",
-        "illuminate/database": "^13.34",
+        "illuminate/database": "^13.46",
         "doctrine/mongodb-odm": "^2.17",
-        "twig/twig": "^3.30",
-        "guzzlehttp/guzzle": "^7.15"
+        "twig/twig": "^3.31",
+        "guzzlehttp/guzzle": "^7.18"
     },
     "autoload": {
         "psr-4": {

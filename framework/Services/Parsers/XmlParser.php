@@ -12,61 +12,57 @@ use SimpleXMLElement;
  */
 final class XmlParser implements ParserInterface
 {
-    /**
-     * Сериализовать данные
-     *
-     * @param array $data Данные
-     */
     #[\Override]
     public function serialize(array $data): SimpleXMLElement|false
     {
-        $json = json_encode($data);
+        try {
+            $xml = new SimpleXMLElement('<root/>');
 
-        if ($json === false) {
+            /** @var mixed $value */
+            foreach ($data as $key => $value) {
+                $xml->addChild((string) $key, (string) $value);
+            }
+
+            return $xml;
+        } catch (\Throwable) {
             return false;
         }
-
-        return simplexml_load_string($json);
     }
 
-    /**
-     * Десериализовать данные
-     *
-     * @param array $data Данные
-     * @return object|array|string|false|null Результат десериализации
-     */
     #[\Override]
-    public function deserialize(array $data): object|array|string|false|null
+    public function deserialize(mixed $data): ?array
     {
-        $json = json_encode($data);
-
-        if ($json === false) {
+        if (!is_string($data)) {
             return null;
         }
 
-        $xmlElement = simplexml_load_string($json);
+        $previous = libxml_use_internal_errors(true);
+        $xml = simplexml_load_string($data);
+        libxml_use_internal_errors($previous);
 
-        if ($xmlElement === false || !$xmlElement->valid()) {
+        if ($xml === false) {
             return null;
         }
 
-        return get_object_vars($xmlElement);
+        $result = [];
+
+        /** @var mixed $value */
+        foreach (get_object_vars($xml) as $key => $value) {
+            $result[$key] = (string) $value;
+        }
+
+        return $result;
     }
 
-    /**
-     * Добавить данные ресурса в данные
-     *
-     * @param array $data Данные
-     * @return array
-     */
-    public function embed(string $resourceData, array $data): array
+    #[\Override]
+    public function embed(mixed $resourceData, array $data): array
     {
-        $xmlElement = simplexml_load_string($resourceData);
+        $decoded = $this->deserialize($resourceData);
 
-        if ($xmlElement === false || !$xmlElement->valid()) {
+        if ($decoded === null) {
             return $data;
         }
 
-        return array_merge($data, get_object_vars($xmlElement));
+        return array_merge($data, $decoded);
     }
 }

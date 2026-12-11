@@ -3,7 +3,7 @@
 Лёгкий и гибкий фреймворк, написанный на PHP
 
 ## Конфигурация
-Версия PHP: 8.5
+Версия PHP: 8.5.13
 
 Необходимые расширения PHP:
 - simplexml
@@ -14,10 +14,10 @@
 
 ## Интеграция
 
-- illuminate/database 13.34
+- illuminate/database 13.46
 - doctrine/mongodb-odm 2.17
-- twig/twig 3.30
-- guzzlehttp/guzzle 7.15
+- twig/twig 3.31
+- guzzlehttp/guzzle 7.18
 
 ## Реализация
 

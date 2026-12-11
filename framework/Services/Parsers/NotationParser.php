@@ -18,10 +18,7 @@ final readonly class NotationParser implements ParserInterface
     ) {}
 
     /**
-     * Перевести многомерный массив в нотацию
-     *
-     * @param array $data Данные
-     * @return array
+     * @return array<array-key, mixed>
      */
     #[\Override]
     public function serialize(array $data): array
@@ -31,9 +28,7 @@ final readonly class NotationParser implements ParserInterface
         }
 
         $result = [];
-        $groups = [
-            $data,
-        ];
+        $groups = [$data];
 
         for ($i = 0; count($groups[$i] ?? []) > 0; $i++) {
             $currentGroup = $groups[$i] ?? [];
@@ -50,7 +45,7 @@ final readonly class NotationParser implements ParserInterface
                     continue;
                 }
 
-                /** @var array|scalar|null $item */
+                /** @var mixed $item */
                 foreach ($value as $key => $item) {
                     $groups[$i + 1][$path . $this->separator . $key] = $item;
                 }
@@ -60,29 +55,36 @@ final readonly class NotationParser implements ParserInterface
         return $result;
     }
 
-    /**
-     * Перевести нотацию в многомерный массив
-     *
-     * @param array $data Данные
-     * @return array
-     */
     #[\Override]
-    public function deserialize(array $data): array
+    public function deserialize(mixed $data): ?array
     {
-        if ($data === []) {
-            return [];
+        if (!is_array($data) || $data === []) {
+            return $data === [] ? [] : null;
         }
 
         $result = [];
 
-        /**
-         * @var string $path
-         * @var string $value
-         */
+        /** @var array|scalar|null $value */
         foreach ($data as $path => $value) {
-            new NotationBuilder(separator: $this->separator)->setValue(data: $result, path: $path, value: $value);
+            new NotationBuilder(separator: $this->separator)->setValue(
+                data: $result,
+                path: (string) $path,
+                value: $value,
+            );
         }
 
         return $result;
+    }
+
+    #[\Override]
+    public function embed(mixed $resourceData, array $data): array
+    {
+        $decoded = $this->deserialize($resourceData);
+
+        if ($decoded === null) {
+            return $data;
+        }
+
+        return array_merge($data, $decoded);
     }
 }

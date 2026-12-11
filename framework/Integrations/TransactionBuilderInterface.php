@@ -11,5 +11,8 @@ use Simpledynamic\Base\Model\BuilderInterface;
  */
 interface TransactionBuilderInterface extends BuilderInterface
 {
+    /**
+     * Выполнить действия с данными в транзакции
+     */
     public function run(callable $todo): mixed;
 }
